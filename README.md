@@ -2,6 +2,17 @@
 
 This repository contains documentation, APIs and code examples to help you integrate the **QSense wearable IMU motion sensor platform** into your solution.
 
+## Repository contents
+
+| Folder / file | What it is |
+| --- | --- |
+| [`QSense-Sensor-Interfaces-v5.pdf`](QSense-Sensor-Interfaces-v5.pdf) | Sensor interface reference (Core and Serial interfaces, memory map, stream formats) |
+| [`QSense-Dongle-Interface-v3.pdf`](QSense-Dongle-Interface-v3.pdf) | Serial interface of the QSense USB BLE dongle |
+| `C# DLLs` | QSenseDotNet .NET reference libraries (sensor, dongle, UART) |
+| `Swift SDK` | QSenseSwift SDK, BLE only |
+| `Python Examples` | `qsense_python` package and a streaming example |
+| `MATLAB Examples` | `+qsense` package and a streaming example |
+
 ## Sensor Interfaces  Doc
 
 The **QSense Motion Sensor Interfaces** document provides a complete reference for integrating QSense IMU sensors into software applications through both wireless BLE and USB serial communication. 
@@ -37,9 +48,56 @@ These libraries are intended to accelerate development by providing reference im
 
 This folder contains the source code of the QSenseSwift SDK. Unlike the C# DLLs, this library targets BLE communication only.
 
-### Python examples  
+## Python examples
 
-These examples demonstrate how to implement parts of the QSense Motion Sensor Interfaces and the QSense USB BLE Dongle interface.
+The [`Python Examples`](Python%20Examples) folder contains `qsense_python`, a pure-Python
+implementation of the QSense Motion Sensor Interface and the QSense USB BLE Dongle
+interface, ported from QSenseDotNet. It is a working reference implementation rather
+than a set of snippets: it handles the dongle's serial framing, the Core Interface
+request/response protocol, the device memory map and the decoding of all stream data
+formats.
+
+What it covers:
+
+- **Dongle** – scanning, connecting, whitelists, per-channel transport and status polling for up to 13 channels on one USB connection
+- **Sensor** – configuration (sampling rate, buffering, accelerometer and gyroscope ranges, data mode, algorithm, device name, LED), offset compensation and magnetic field mapping, time synchronization, streaming, on-sensor logging and log download
+- **Hub** – the FieldSync HUB, including relayed reads and writes to its peripherals, peripheral connection tracking, recording configuration and reading back `data.txt` from the HUB drive
+- **StreamPacket** – decoding of every data mode, including the bit-packed 15-bit Gyro100Acc100 format, with scaled accelerometer, gyroscope and magnetometer values, quaternions, free acceleration, annotation, battery and sync status
+- **Uart** – a sensor or HUB connected directly over USB instead of through the dongle
+
+Requirements: Python 3.8 or newer and [pyserial](https://pypi.org/project/pyserial/).
+Run the streaming example from inside the folder after setting `COMPORT`:
+
+```bash
+pip install pyserial
+cd "Python Examples"
+python example_stream.py
+```
+
+See [`Python Examples/README.md`](Python%20Examples/README.md) for the module layout,
+the event model and the known limitations.
+
+## MATLAB examples
+
+The [`MATLAB Examples`](MATLAB%20Examples) folder contains the `+qsense` package, the
+same reference implementation in MATLAB, so that recordings can be configured, streamed
+and analysed without leaving MATLAB. It carries the same classes as the Python package —
+`Dongle`, `Sensor`, `Hub`, `Uart`, `StreamPacket`, `Ble2M`, `MemMapCtrl` — and returns
+data in MATLAB-native shapes: quaternions as an Nx4 matrix of `[w x y z]`, and
+accelerometer, gyroscope and magnetometer samples as Nx3 matrices.
+
+Requirements: MATLAB R2019b or newer, for `serialport`. Add the folder that contains
+`+qsense` to the MATLAB path, set `comport`, then run:
+
+```matlab
+addpath('MATLAB Examples')
+example_stream
+```
+
+Two differences are worth knowing before you start: channel, peripheral and relay
+indexes are 1-based, and serial and timer callbacks only run while MATLAB is idle, so a
+script has to `pause` rather than spin in a busy loop. See
+[`MATLAB Examples/README.md`](MATLAB%20Examples/README.md) for the details.
 
 ## Platform capabilities
 

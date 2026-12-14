@@ -1,6 +1,6 @@
 """Example: scan with the dongle, stream from the first sensor that connects for 30 s, then shut down.
 
-Run from the folder that contains the `qsense` package:  python example_stream.py
+Run from the folder that contains the `qsense_python` package:  python example_stream.py
 """
 import time
 
