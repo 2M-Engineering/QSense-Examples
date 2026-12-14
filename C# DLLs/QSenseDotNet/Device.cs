@@ -297,7 +297,7 @@ namespace QSenseDotNet
         {
             if (IsPeripheral) return;
             byte[] data = new byte[2] { ctrl.State[4], ctrl.State[5] };
-            data[5] = (byte)(((byte)value << 4) | data[5] & 0x0F);
+            data[1] = (byte)(((byte)value << 4) | data[1] & 0x0F);
             if (bleApi != null && bleApi.Connected)
                 bleApi.WriteMemory(MemMap.MEM_MAP_ADDR_state, data);
             DataBuffering = value;
@@ -357,7 +357,7 @@ namespace QSenseDotNet
         {
             if (IsPeripheral) return;
             byte[] data = new byte[2] { ctrl.State[4], ctrl.State[5] };
-            data[0] = (byte)((data[0] & 0x0F) | ((byte)value << 4));
+            data[0] = (byte)((data[0] & 0x8F) | ((byte)value << 4));
             if (bleApi != null && bleApi.Connected)
                 bleApi.WriteMemory(MemMap.MEM_MAP_ADDR_state, data);
             gyrSensitivity = gyrScaleFactors[(int)value];
@@ -618,7 +618,7 @@ namespace QSenseDotNet
             MagFieldMappingProgress = progress * 10;
             ConnectionInterval = state[3] * 1.25f;
             OffsetCompensationOn = (state[4] & 0x01) == 1;
-            MagneticFieldMappingOn = (state[4] & 0x02) == 1;
+            MagneticFieldMappingOn = ((state[4] & 0x02) >> 1) == 1;
             AccSensitivity = (SensitivityAcc)((state[4] & 0x0C) >> 2);
             GyrSensitivity = (SensitivityGyr)((state[4] & 0x70) >> 4);
             AutoCalibrationOn = (state[4] & 0x80) == 0x80;

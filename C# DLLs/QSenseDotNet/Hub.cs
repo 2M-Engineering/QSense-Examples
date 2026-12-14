@@ -432,7 +432,7 @@ namespace QSenseDotNet
                         pos += StreamPacket.PacketSize * whitelist.Count;
                         for (int i = 0; i < whitelist.Count; i++)
                         {
-                            if (packets[i].Seconds > Utilities.UnixTimeStampFromDateTime(new DateTime(2026))) DownloadHubPacketReceived?.Invoke(this, new KeyValuePair<string, StreamPacket>(whitelist[i], packets[i]));
+                            if (packets[i].Seconds > Utilities.UnixTimeStampFromDateTime(new DateTime(2026, 1, 1))) DownloadHubPacketReceived?.Invoke(this, new KeyValuePair<string, StreamPacket>(whitelist[i], packets[i]));
                         }
                     }
                 }
